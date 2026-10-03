@@ -8,6 +8,7 @@ Mọi chỉ số (loss, accuracy, macro-F1) dùng cùng định nghĩa với scr
 from __future__ import annotations
 
 import time
+import random
 
 import numpy as np
 import torch
@@ -34,7 +35,13 @@ DEFAULT_CFG = dict(
 
 def set_seed(seed: int) -> None:
     """Đặt seed cho random, numpy, torch (và torch.cuda nếu có)."""
-    raise NotImplementedError  # TODO
+    random.seed(seed)
+    np.random.seed(seed)
+    torch.manual_seed(seed)
+    if torch.cuda.is_available():
+        torch.cuda.manual_seed_all(seed)
+        torch.backends.cudnn.benchmark = False
+        torch.backends.cudnn.deterministic = True
 
 
 def macro_f1_from_confusion(cm: np.ndarray) -> float:
