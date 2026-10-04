@@ -1,0 +1,8 @@
+{
+  "experiments": 24,
+  "topics": 7,
+  "prediction_rows": 116203,
+  "selected_exp_id": "base-s2",
+  "eval_macro_f1": 0.8685514836541743,
+  "eval_accuracy": 0.9101916473757132
+}

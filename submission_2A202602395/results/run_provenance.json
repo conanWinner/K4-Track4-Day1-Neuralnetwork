@@ -1,11 +1,13 @@
 {
-  "kaggle_version": 7,
+  "kaggle_version": 8,
   "url": "https://www.kaggle.com/code/thngonquang/neural-network-day1",
-  "source_commit": "332c17cadf05188d71c3a0bcd7e92032185c4ef5",
+  "source_commit": "028843aa7bdb387bd54ed4c374b80c7680a79ca8",
   "gpu": "Tesla T4",
   "torch": "2.11.0+cu128",
   "status": "COMPLETE",
   "experiments": 24,
   "epochs": 20,
-  "selection_before_eval": true
+  "selection_before_eval": true,
+  "notebook_executed_cells": 8,
+  "verification": "Fresh full Kaggle run; portable template, first-cell output and compact report verified"
 }

@@ -63,7 +63,7 @@ c=0.614450; tỷ lệ cắt: clip-normal=38.8%; highlr-noclip=0.0%; highlr-clip=
 **Dự đoán:** FP16 có thể giảm bộ nhớ, chưa chắc nhanh hơn trên mạng nhỏ vì chi phí gọi phép toán/scaler. Chỉ kết luận từ thời gian và bộ nhớ đo được.
 **Đo được:** amp-fp16=0.84515; amp-bf16=0.84692 (val F1).
 amp-bf16 so base-s1: Δ=+0.00593, chưa vượt 2σ. FP16 unscale trước đo/cắt gradient. Mạng nhỏ và dữ liệu đã trên GPU có thể làm overhead lấn lợi ích tính toán; cần profiling để chứng minh.
-Tốc độ so FP32 / bộ nhớ đỉnh: base-s1=1.000× / 163.1 MB; amp-fp16=0.717× / 163.1 MB; amp-bf16=0.845× / 163.1 MB.
+Tốc độ so FP32 / bộ nhớ đỉnh: base-s1=1.000× / 163.1 MB; amp-fp16=0.716× / 163.1 MB; amp-bf16=0.828× / 163.1 MB.
 
 ![amp](figures/compare_amp.png)
 
