@@ -48,6 +48,19 @@ class ExperimentSuite:
         plot_run(r,str(self.out/"figures"/f"{cfg['exp_id']}.png"))
         self.results.append(r)
         print("Kết quả:",r["summary"],flush=True)
+        control = next((x for x in self.results if x["cfg"]["exp_id"] == reference), None)
+        if control is not None:
+            delta = r["summary"]["val_macro_f1"] - control["summary"]["val_macro_f1"]
+            comment = f"Đối chiếu sau: {cfg['exp_id']} so {reference}: Δ val F1={delta:+.6f}."
+            if hasattr(self, "noise"):
+                limit = 2 * self.noise["val_macro_f1"]["std"]
+                comment += f" 2σ={limit:.6f}; " + (
+                    "độ lớn chênh lệch vượt nhiễu tham khảo." if abs(delta) > limit
+                    else "chưa vượt nhiễu tham khảo, chưa kết luận cải thiện.")
+            print(comment, flush=True)
+        else:
+            print("Đối chiếu sau: đây là bước chọn lr trước baseline; so kết quả bằng validation, "
+                  "đối chiếu chung sau khi đủ các lr và seed.", flush=True)
         return r
 
     def run_baselines(self):

@@ -18,7 +18,7 @@ def load_results(results_dir="../results"):
     results = []
     for path in sorted(Path(results_dir).glob("*.json")):
         r = json.loads(path.read_text())
-        if {"cfg", "history", "summary"} <= r.keys():
+        if isinstance(r, dict) and {"cfg", "history", "summary"} <= r.keys():
             results.append(r)
     return results
 
@@ -41,7 +41,8 @@ def to_row(result, eval_scores=None, notes=""):
     return row
 
 
-def write_xlsx(rows, template_path, out_path, group_notes=None, health=None):
+def write_xlsx(rows, template_path, out_path, group_notes=None, health=None,
+               results=None, environment=None, eval_scores=None, plan=None):
     rows = sorted(rows, key=lambda r: (r["group"] != "baseline", r["seed"] if r["group"] == "baseline" else 0))
     ids = [r["exp_id"] for r in rows]
     if len(set(ids)) != len(ids):
@@ -73,9 +74,73 @@ def write_xlsx(rows, template_path, out_path, group_notes=None, health=None):
         legend = wb["Legend"]
         start = legend.max_row + 3
         legend.cell(start,1,"Kiểm tra P1 (nguồn: results/p1_health.json)")
-        for i,key in enumerate(("num_params","step0_val_loss","overfit_steps","overfit_loss","overfit_accuracy"),start+1):
+        for i,key in enumerate(("seed","num_params","ln7","step0_val_loss","overfit_steps","overfit_loss","overfit_accuracy"),start+1):
             legend.cell(i,1,key)
             legend.cell(i,2,health[key])
+    if results:
+        write_report_evidence(wb, results, environment or {}, eval_scores or {}, plan or [])
     wb.calculation = CalcProperties(calcId=0, fullCalcOnLoad=True)
     Path(out_path).parent.mkdir(parents=True, exist_ok=True)
     wb.save(out_path)
+
+
+def write_report_evidence(wb, results, environment, eval_scores, plan):
+    """Số liệu bổ sung trong Legend, giữ nguyên 4 sheet và cột Experiments."""
+    from openpyxl.styles import Alignment, Font, PatternFill
+    ws = wb["Legend"]
+    start = ws.max_row + 3
+    ws.cell(start, 1, "Số liệu báo cáo")
+    entries = []
+
+    def add(metric, value, source):
+        entries.append((metric, value, source))
+
+    for key, value in environment.items():
+        add(key, value, "code/lab.ipynb: môi trường/P0")
+    for key, value in dict(original_train=464809, train=371847, val=92962,
+                           eval=116203, val_fraction=.2, split_seed=42,
+                           numeric_features=10, binary_features=44,
+                           input_features=54, classes=7, overfit_samples=20).items():
+        add(key, value, "code/lab.ipynb: P0/P1")
+    baseline = next(r for r in results if r["cfg"]["exp_id"] == "base-s1")
+    refs = {p["cfg"]["exp_id"]: p["reference"] for p in plan}
+    lookup = {r["cfg"]["exp_id"]: r for r in results}
+    for result in results:
+        rid = result["cfg"]["exp_id"]
+        summary, history = result["summary"], result["history"]
+        source = f"results/{rid}.json"
+        reference = lookup.get(refs.get(rid), baseline)
+        add(f"{rid}: reference", reference["cfg"]["exp_id"], "results/experiment_plan.json")
+        add(f"{rid}: delta_F1_vs_reference", summary["val_macro_f1"] - reference["summary"]["val_macro_f1"], source)
+        add(f"{rid}: clip_fraction_mean", sum(history["clip_fraction"]) / len(history["epoch"]) if history["epoch"] else None, source)
+        add(f"{rid}: speed_vs_FP32", baseline["summary"]["time_per_epoch_s"] / summary["time_per_epoch_s"] if summary["time_per_epoch_s"] else None, source)
+        for key in ("train_metric_samples", "grad_p75"):
+            add(f"{rid}: {key}", summary[key], source)
+        for layer, value in enumerate(summary["activation_std"], 1):
+            add(f"{rid}: Linear{layer}_std", value, source)
+        for key in ("train_loss", "val_loss", "val_acc", "val_macro_f1", "update_steps"):
+            if history["epoch"]:
+                for pos, label in ((0, "first"), (-1, "last")):
+                    add(f"{rid}: {key}_{label}", history[key][pos], source)
+    for rid, scores in eval_scores.items():
+        source = "eval_baseline.json" if rid == "base-s1" else "eval_result.json"
+        for item in scores["per_class"]:
+            for key in ("support", "precision", "recall", "f1"):
+                add(f"{rid}: class{item['cls']}_{key}", item[key], source)
+        for true_class, row in enumerate(scores["confusion_matrix"]):
+            for pred_class, count in enumerate(row):
+                add(f"{rid}: confusion_{true_class}_{pred_class}", count, source)
+        add(f"{rid}: val_minus_eval_F1", lookup[rid]["summary"]["val_macro_f1"] - scores["macro_f1"], source)
+        add(f"{rid}: delta_eval_F1_vs_baseline", scores["macro_f1"] - eval_scores["base-s1"]["macro_f1"], source)
+    for row, values in enumerate([("Metric / exp_id", "Value", "Source"), *entries], start + 1):
+        for col, value in enumerate(values, 1):
+            cell = ws.cell(row, col, value)
+            cell.alignment = Alignment(vertical="top", wrap_text=True)
+            if isinstance(value, float):
+                cell.number_format = "0.000000"
+            elif isinstance(value, int):
+                cell.number_format = "#,##0"
+            if row == start + 1:
+                cell.font = Font(bold=True, color="FFFFFF")
+                cell.fill = PatternFill("solid", fgColor="1F4E78")
+        ws.row_dimensions[row].height = 34
