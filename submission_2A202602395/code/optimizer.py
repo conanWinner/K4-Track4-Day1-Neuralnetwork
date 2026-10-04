@@ -1,52 +1,40 @@
-"""optimizer.py — PSEUDO-CODE. Bạn phải tự hoàn thiện mọi hàm có `raise NotImplementedError`.
-
-Được dùng torch.optim.* và torch.nn.utils.clip_grad_norm_ (xem README mục 5).
-File này gom việc chọn bộ tối ưu và cắt gradient để `train.py` gọn và mọi thí nghiệm công bằng.
-
-Công thức cần hiểu (slide Chương 4):
-    SGD            : w <- w - lr * g
-    SGD + momentum : v <- mu * v + g ;  w <- w - lr * v          (dạng PyTorch)
-    Adam           : m <- b1 m + (1-b1) g ; v <- b2 v + (1-b2) g^2 ; w <- w - lr * m_hat / (sqrt(v_hat) + eps)
-    AdamW          : như Adam nhưng suy giảm trọng số tách riêng: w <- w - lr * wd * w - lr * m_hat / (sqrt(v_hat) + eps)
-"""
+"""Bộ tối ưu, lịch tốc độ học và chuẩn gradient trước khi cắt."""
 from __future__ import annotations
-
+import math
 import torch
 
 OPTIMIZERS = ("sgd", "sgd_momentum", "adam", "adamw")
 
 
-def build_optimizer(name: str, params, lr: float, weight_decay: float = 0.0,
-                    momentum: float = 0.9, betas=(0.9, 0.999), eps: float = 1e-8):
-    """Trả về một torch.optim.Optimizer.
-
-    Các bước:
-      1. kiểm tra name nằm trong OPTIMIZERS, nếu không raise ValueError
-      2. "sgd"          -> torch.optim.SGD(params, lr=lr, weight_decay=weight_decay)
-         "sgd_momentum" -> torch.optim.SGD(params, lr=lr, momentum=momentum, weight_decay=weight_decay)
-         "adam"         -> torch.optim.Adam(params, lr=lr, betas=betas, eps=eps, weight_decay=weight_decay)
-         "adamw"        -> torch.optim.AdamW(params, lr=lr, betas=betas, eps=eps, weight_decay=weight_decay)
-    Chú ý: weight_decay của Adam (L2 trộn vào gradient) khác weight_decay của AdamW (suy giảm tách riêng).
-    """
-    raise NotImplementedError  # TODO
+def build_optimizer(name, params, lr, weight_decay=0.0, momentum=0.9,
+                    betas=(0.9, 0.999), eps=1e-8):
+    if name not in OPTIMIZERS or lr is None or lr <= 0:
+        raise ValueError("Tên bộ tối ưu hoặc tốc độ học không hợp lệ")
+    if name in ("sgd", "sgd_momentum"):
+        return torch.optim.SGD(params, lr=lr, weight_decay=weight_decay,
+                               momentum=momentum if name == "sgd_momentum" else 0)
+    cls = torch.optim.Adam if name == "adam" else torch.optim.AdamW
+    return cls(params, lr=lr, weight_decay=weight_decay, betas=betas, eps=eps)
 
 
-def build_scheduler(optimizer, name: str | None, total_steps: int, **kwargs):
-    """(Tuỳ chọn) Bộ lập lịch tốc độ học, ví dụ cosine (slide có ví dụ CosineAnnealingLR).
+def build_scheduler(optimizer, name, total_steps, **kwargs):
+    if name is None:
+        return None
+    if name == "cosine":
+        return torch.optim.lr_scheduler.CosineAnnealingLR(
+            optimizer, T_max=total_steps, **kwargs)
+    raise ValueError(f"Lịch tốc độ học không hỗ trợ: {name}")
 
-    Trả về None nếu name là None. Nếu bạn dùng scheduler ở một thí nghiệm, hãy ghi vào bảng (cột notes).
-    """
-    raise NotImplementedError  # TODO
 
-
-def clip_gradients(params, max_norm: float | None) -> float:
-    """Cắt gradient theo chuẩn L2 toàn cục, và TRẢ VỀ chuẩn gradient TRƯỚC KHI cắt.
-
-    Các bước:
-      1. nếu max_norm là None: tính chuẩn toàn cục mà không cắt (ví dụ clip_grad_norm_ với max_norm=inf)
-      2. ngược lại: total_norm = torch.nn.utils.clip_grad_norm_(params, max_norm)
-      3. return float(total_norm)
-    Giá trị trả về chính là `grad_norm` bạn phải ghi lại ở mỗi bước (để thấy "gai" gradient).
-    Khi dùng mixed precision FP16 + GradScaler: phải scaler.unscale_(optimizer) TRƯỚC khi gọi hàm này.
-    """
-    raise NotImplementedError  # TODO
+def clip_gradients(params, max_norm):
+    params = [p for p in params if p.grad is not None]
+    if not params:
+        return 0.0
+    norm = torch.linalg.vector_norm(torch.stack([
+        torch.linalg.vector_norm(p.grad.detach().float()) for p in params])).item()
+    # Không biến gradient inf thành nan: GradScaler sẽ bỏ bước tràn số FP16.
+    if max_norm is not None and math.isfinite(norm):
+        if max_norm <= 0:
+            raise ValueError("Ngưỡng cắt gradient phải lớn hơn 0")
+        torch.nn.utils.clip_grad_norm_(params, max_norm)
+    return float(norm)
