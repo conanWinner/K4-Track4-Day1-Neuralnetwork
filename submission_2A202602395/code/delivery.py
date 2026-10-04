@@ -9,7 +9,7 @@ import matplotlib.pyplot as plt
 from train import final_eval, evaluate
 from model import MLP
 from experiments import choose_final
-from report import group_comments, write_report
+from report import group_comments, write_report, experiment_comment
 from results_table import to_row, write_xlsx
 from submission_io import validate_submission, package_submission
 
@@ -59,7 +59,8 @@ def finish(suite, repo_root, environment):
     rows=[]
     for result in results:
         rid=result["cfg"]["exp_id"]
-        note=f"Đối chứng: {references[rid]['reference']}. " + comments[result["cfg"]["group"]]
+        control = next(r for r in results if r["cfg"]["exp_id"] == references[rid]["reference"])
+        note = experiment_comment(result, control, suite.noise)
         note+=f" betas={result['cfg']['betas']}, eps={result['cfg']['eps']}, momentum={result['cfg']['momentum']}."
         if rid==selection["exp_id"]:
             note+=" Cấu hình cuối chọn bằng validation."

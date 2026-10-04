@@ -4,7 +4,7 @@ Chạy: python submission_2A202602395/code/rebuild_artifacts.py
 """
 from pathlib import Path
 import json
-from report import group_comments, write_report
+from report import group_comments, write_report, experiment_comment
 from results_table import load_results, to_row, write_xlsx
 from submission_io import validate_submission, package_submission
 
@@ -48,7 +48,7 @@ def rebuild(out):
     for result in results:
         cfg = result["cfg"]
         rid = cfg["exp_id"]
-        note = f"Đối chứng: {references[rid]}. {comments[cfg['group']]}"
+        note = experiment_comment(result, lookup[references[rid]], noise)
         note += f" betas={cfg['betas']}, eps={cfg['eps']}, momentum={cfg['momentum']}."
         if rid == selected_id:
             note += " Cấu hình cuối chọn bằng validation."

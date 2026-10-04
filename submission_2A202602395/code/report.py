@@ -33,6 +33,31 @@ def group_comments(results, noise):
     return comments
 
 
+def experiment_comment(result, reference, noise):
+    """Nhận xét đúng thí nghiệm và đối chứng, không chép kết quả tốt nhất nhóm."""
+    rid = result["cfg"]["exp_id"]
+    control = reference["cfg"]["exp_id"]
+    delta = result["summary"]["val_macro_f1"] - reference["summary"]["val_macro_f1"]
+    threshold = 2 * noise["val_macro_f1"]["std"]
+    verdict = "vượt nhiễu tham khảo" if abs(delta) > threshold else "chưa vượt nhiễu tham khảo"
+    direction = "cao hơn" if delta > 0 else "thấp hơn" if delta < 0 else "bằng"
+    return (f"{rid} so {control}: val F1 {direction}, Δ={delta:+.6f}; "
+            f"2σ={threshold:.6f}, {verdict}. Một seed không chứng minh nhân quả.")
+
+
+def eval_error_details(scores):
+    cm = np.array(scores["confusion_matrix"])
+    weakest = min(scores["per_class"], key=lambda v: v["f1"])
+    cls = weakest["cls"]
+    errors = cm[cls].copy()
+    errors[cls] = 0
+    missed = int(errors.sum())
+    return dict(cls=cls, support_fraction=weakest["support"] / int(cm.sum()),
+                false_negatives=missed, false_positives=int(cm[:, cls].sum()-cm[cls, cls]),
+                confused_with=int(errors.argmax()), confused_count=int(errors.max()),
+                dominant_error_fraction=float(errors.max()/missed) if missed else 0.0)
+
+
 def write_report(out_dir, results, noise, selected, baseline_eval, final_eval, health,
                  environment, skipped, plan):
     """Báo cáo ngắn; số liệu chi tiết và nguồn giữ trong Excel/JSON."""
@@ -91,9 +116,24 @@ def write_report(out_dir, results, noise, selected, baseline_eval, final_eval, h
             lines.append("Gap loss val−train: " + "; ".join(
                 f"{r['cfg']['exp_id']}={r['summary']['final_val_loss']-r['summary']['final_train_loss']:.5f}"
                 for r in [base, *members]) + ".")
+        if group == "optimizer":
+            lines += ["", "| Bộ / exp_id tốt nhất (seed 1) | lr | val F1 | Δ so SGDM |",
+                      "|---|---:|---:|---:|"]
+            for opt in ("sgd", "sgd_momentum", "adam", "adamw"):
+                candidates = [r for r in results if r["cfg"]["optimizer"] == opt
+                              and r["cfg"]["group"] in ("baseline", "hparam", "optimizer")
+                              and r["cfg"]["batch"] == 512 and r["cfg"]["seed"] == 1]
+                winner = max(candidates, key=lambda r: r["summary"]["val_macro_f1"])
+                lines.append(f"| {opt} / {winner['cfg']['exp_id']} | {winner['cfg']['lr']} | "
+                             f"{winner['summary']['val_macro_f1']:.5f} | "
+                             f"{winner['summary']['val_macro_f1']-base['summary']['val_macro_f1']:+.5f} |")
         if group == "clipping":
             lines.append(f"c={lookup['highlr-clip']['cfg']['clip_norm']:.6f}; tỷ lệ cắt: " + "; ".join(
                 f"{r['cfg']['exp_id']}={np.mean(r['history']['clip_fraction']):.1%}" for r in members) + ".")
+            lines.append("Đỉnh norm trước clip: " + "; ".join(
+                f"{rid}={max(lookup[rid]['history']['grad_max']):.3f}"
+                for rid in ("highlr-noclip", "highlr-clip")) +
+                ". Vài bước lớn có thể ảnh hưởng cả quỹ đạo học dù tỷ lệ cắt thấp; chưa chứng minh nhân quả.")
         if group == "amp":
             lines.append("Tốc độ so FP32 / bộ nhớ đỉnh: " + "; ".join(
                 f"{r['cfg']['exp_id']}={base['summary']['time_per_epoch_s']/r['summary']['time_per_epoch_s']:.3f}× / {r['summary']['peak_mem_MB']:.1f} MB"
@@ -122,9 +162,14 @@ def write_report(out_dir, results, noise, selected, baseline_eval, final_eval, h
     weak = min(final_eval["per_class"], key=lambda v: v["f1"])
     row = np.array(final_eval["confusion_matrix"])[weak["cls"]].copy()
     row[weak["cls"]] = 0
+    details = eval_error_details(final_eval)
     lines += ["", f"Lớp khó nhất {weak['cls']} (F1={weak['f1']:.5f}, {weak['support']} mẫu), "
               f"hay nhầm sang {int(row.argmax())} ({int(row.max())} mẫu). Ít mẫu có thể hạn chế học lớp hiếm; "
-              "độ giống đặc trưng chỉ là giả thuyết. Hướng tiếp: trọng số lớp và kiểm tra bằng val, chưa áp dụng sau eval.",
+              f"lớp này chiếm {details['support_fraction']:.2%} eval, có {details['false_negatives']} mẫu bỏ sót "
+              f"và {details['false_positives']} dự đoán dương sai. Nhầm sang lớp {details['confused_with']} chiếm "
+              f"{details['dominant_error_fraction']:.2%} số bỏ sót. "
+              "Lớp 3 ít mẫu hơn nhưng F1 cao hơn, nên số mẫu không giải thích toàn bộ khó khăn. "
+              "Độ giống đặc trưng chỉ là giả thuyết; hướng tiếp là trọng số lớp kiểm tra bằng val, chưa áp dụng sau eval.",
               "", "![Confusion](figures/confusion_eval.png)", "",
               "## 5. Sáu câu hỏi dẫn dắt", "",
               "1. Adam lr=0.001 đứng đầu lưới optimizer ở seed 1, nhưng chưa vượt nhiễu SGD momentum. Cần lr riêng vì thang cập nhật khác nhau.",

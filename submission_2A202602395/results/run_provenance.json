@@ -9,5 +9,6 @@
   "epochs": 20,
   "selection_before_eval": true,
   "notebook_executed_cells": 8,
-  "verification": "Fresh full Kaggle run; portable template, first-cell output and compact report verified"
+  "verification": "Fresh full Kaggle run; portable template, first-cell output and compact report verified",
+  "postprocessing": "Report/Excel interpretation strengthened from saved v8 measurements; model, predictions and eval results unchanged; no additional training."
 }

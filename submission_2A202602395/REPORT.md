@@ -30,6 +30,13 @@ loss-mse so base-s1: Δ=-0.11506, vượt 2σ. CE/MSE khác thang gradient; ch�
 **Đo được:** opt-sgd-0.03=0.65777; opt-sgd-0.1=0.75315; opt-adam-0.0003=0.78744; opt-adam-0.001=0.84765; opt-adamw-0.0003=0.78395; opt-adamw-0.001=0.84011 (val F1).
 opt-adam-0.001 so base-s1: Δ=+0.00666, chưa vượt 2σ. Mỗi bộ thử ít nhất hai lr. Adam điều chỉnh bước theo moment gradient; AdamW còn thay weight decay=0.01, đã ghi rõ yếu tố kép. Ưu thế Adam chưa vượt nhiễu.
 
+| Bộ / exp_id tốt nhất (seed 1) | lr | val F1 | Δ so SGDM |
+|---|---:|---:|---:|
+| sgd / opt-sgd-0.1 | 0.1 | 0.75315 | -0.08784 |
+| sgd_momentum / lr-sgdm-0.1 | 0.1 | 0.84099 | +0.00000 |
+| adam / opt-adam-0.001 | 0.001 | 0.84765 | +0.00666 |
+| adamw / opt-adamw-0.001 | 0.001 | 0.84011 | -0.00088 |
+
 ![optimizer](figures/compare_optimizer.png)
 
 ### 3.3 hparam
@@ -55,6 +62,7 @@ Gap loss val−train: base-s1=0.02210; drop-0.1=0.00977; drop-0.3=0.00357.
 **Đo được:** clip-normal=0.84284; highlr-noclip=0.78036; highlr-clip=0.80741 (val F1).
 highlr-clip so highlr-noclip: Δ=+0.02705, vượt 2σ. c lấy p75 gradient base-s1; gradient đo trước clip. So cặp cùng lr cao. Ít bước bị cắt nên chưa đủ bằng chứng clipping là nguyên nhân cải thiện.
 c=0.614450; tỷ lệ cắt: clip-normal=38.8%; highlr-noclip=0.0%; highlr-clip=0.1%.
+Đỉnh norm trước clip: highlr-noclip=9.702; highlr-clip=3.522. Vài bước lớn có thể ảnh hưởng cả quỹ đạo học dù tỷ lệ cắt thấp; chưa chứng minh nhân quả.
 
 ![clipping](figures/compare_clipping.png)
 
@@ -98,7 +106,7 @@ Final cùng cấu hình baseline, chỉ khác seed; đây không phải bằng c
 | 5 | 3473 | 0.80860 | 0.82839 | 0.81838 |
 | 6 | 4102 | 0.91444 | 0.92760 | 0.92097 |
 
-Lớp khó nhất 4 (F1=0.76647, 1899 mẫu), hay nhầm sang 1 (399 mẫu). Ít mẫu có thể hạn chế học lớp hiếm; độ giống đặc trưng chỉ là giả thuyết. Hướng tiếp: trọng số lớp và kiểm tra bằng val, chưa áp dụng sau eval.
+Lớp khó nhất 4 (F1=0.76647, 1899 mẫu), hay nhầm sang 1 (399 mẫu). Ít mẫu có thể hạn chế học lớp hiếm; lớp này chiếm 1.63% eval, có 491 mẫu bỏ sót và 367 dự đoán dương sai. Nhầm sang lớp 1 chiếm 81.26% số bỏ sót. Lớp 3 ít mẫu hơn nhưng F1 cao hơn, nên số mẫu không giải thích toàn bộ khó khăn. Độ giống đặc trưng chỉ là giả thuyết; hướng tiếp là trọng số lớp kiểm tra bằng val, chưa áp dụng sau eval.
 
 ![Confusion](figures/confusion_eval.png)
 

@@ -114,6 +114,7 @@ def write_report_evidence(wb, results, environment, eval_scores, plan):
         add(f"{rid}: delta_F1_vs_reference", summary["val_macro_f1"] - reference["summary"]["val_macro_f1"], source)
         add(f"{rid}: clip_fraction_mean", sum(history["clip_fraction"]) / len(history["epoch"]) if history["epoch"] else None, source)
         add(f"{rid}: speed_vs_FP32", baseline["summary"]["time_per_epoch_s"] / summary["time_per_epoch_s"] if summary["time_per_epoch_s"] else None, source)
+        add(f"{rid}: grad_max_all_epochs", max(history["grad_max"]) if history["epoch"] else None, source)
         for key in ("train_metric_samples", "grad_p75"):
             add(f"{rid}: {key}", summary[key], source)
         for layer, value in enumerate(summary["activation_std"], 1):
@@ -122,8 +123,11 @@ def write_report_evidence(wb, results, environment, eval_scores, plan):
             if history["epoch"]:
                 for pos, label in ((0, "first"), (-1, "last")):
                     add(f"{rid}: {key}_{label}", history[key][pos], source)
+    from report import eval_error_details
     for rid, scores in eval_scores.items():
         source = "eval_baseline.json" if rid == "base-s1" else "eval_result.json"
+        for key, value in eval_error_details(scores).items():
+            add(f"{rid}: {key}", value, source)
         for item in scores["per_class"]:
             for key in ("support", "precision", "recall", "f1"):
                 add(f"{rid}: class{item['cls']}_{key}", item[key], source)
