@@ -1,10 +1,8 @@
 """Lưu kết quả đo và điền mẫu Excel của bài bằng openpyxl (GUIDE Part 4)."""
 from pathlib import Path
-from copy import copy
 import json
 import math
 import openpyxl
-from openpyxl.formula.translate import Translator
 from openpyxl.workbook.properties import CalcProperties
 
 
@@ -30,6 +28,9 @@ def to_row(result, eval_scores=None, notes=""):
     row = {**cfg, **summary, "hidden": "-".join(map(str,cfg["hidden"])),
            "clip_norm": cfg["clip_norm"] if cfg["clip_norm"] is not None else "none",
            "figure_file": f"figures/{cfg['exp_id']}.png"}
+    row["loss"] = cfg["loss"].upper()
+    row["optimizer"] = {"sgd":"SGD", "sgd_momentum":"SGD+momentum", "adam":"Adam", "adamw":"AdamW"}[cfg["optimizer"]]
+    row["diverged"] = "Y" if summary["diverged"] else "N"
     row["notes"] = " ".join(filter(None, [cfg.get("notes", ""), notes]))
     if eval_scores is not None:
         row.update(eval_acc=eval_scores["accuracy"], eval_macro_f1=eval_scores["macro_f1"])
@@ -41,6 +42,7 @@ def to_row(result, eval_scores=None, notes=""):
 
 
 def write_xlsx(rows, template_path, out_path, group_notes=None, health=None):
+    rows = sorted(rows, key=lambda r: (r["group"] != "baseline", r["seed"] if r["group"] == "baseline" else 0))
     ids = [r["exp_id"] for r in rows]
     if len(set(ids)) != len(ids):
         raise ValueError("exp_id bị lặp")

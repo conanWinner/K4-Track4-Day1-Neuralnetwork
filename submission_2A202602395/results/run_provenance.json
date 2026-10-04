@@ -1,0 +1,11 @@
+{
+  "kaggle_version": 7,
+  "url": "https://www.kaggle.com/code/thngonquang/neural-network-day1",
+  "source_commit": "332c17cadf05188d71c3a0bcd7e92032185c4ef5",
+  "gpu": "Tesla T4",
+  "torch": "2.11.0+cu128",
+  "status": "COMPLETE",
+  "experiments": 24,
+  "epochs": 20,
+  "selection_before_eval": true
+}

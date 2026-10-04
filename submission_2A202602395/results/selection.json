@@ -1,0 +1,33 @@
+{
+  "exp_id": "base-s2",
+  "cfg": {
+    "exp_id": "base-s2",
+    "group": "baseline",
+    "description": "Baseline M-base",
+    "loss": "ce",
+    "optimizer": "sgd_momentum",
+    "lr": 0.1,
+    "weight_decay": 0.0,
+    "momentum": 0.9,
+    "betas": [
+      0.9,
+      0.999
+    ],
+    "eps": 1e-08,
+    "batch": 512,
+    "epochs": 20,
+    "hidden": [
+      256,
+      128
+    ],
+    "dropout": 0.0,
+    "init": "he",
+    "clip_norm": null,
+    "precision": "fp32",
+    "seed": 2,
+    "scheduler": null,
+    "notes": "Baseline: 20 epoch, SGD momentum 0.9, He, CE, FP32."
+  },
+  "val_macro_f1": 0.8639470951892961,
+  "criterion": "Highest validation macro-F1; epoch picked by minimum validation loss; eval not consulted"
+}

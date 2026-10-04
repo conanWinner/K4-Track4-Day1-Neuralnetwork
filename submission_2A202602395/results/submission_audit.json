@@ -1,0 +1,15 @@
+{
+  "kaggle_version": 7,
+  "experiments": 24,
+  "topics": 7,
+  "epochs_per_experiment": 20,
+  "prediction_rows": 116203,
+  "selected_exp_id": "base-s2",
+  "eval_macro_f1": 0.8685514836541743,
+  "eval_accuracy": 0.9101916473757132,
+  "notebook_code_cells_with_outputs": 8,
+  "formula_errors": 0,
+  "official_evaluation_completed_on_kaggle": true,
+  "recalculation_engine": "LibreOffice Calc; independent Artifact Tool formula check",
+  "source_commit_run": "332c17cadf05188d71c3a0bcd7e92032185c4ef5"
+}

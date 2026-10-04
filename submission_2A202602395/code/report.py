@@ -2,7 +2,7 @@
 from pathlib import Path
 import json
 import numpy as np
-from experiments import HYPOTHESES
+from hypotheses import HYPOTHESES
 
 MECHANISMS = {
  "loss":"CE dùng logit và nhãn lớp. MSE dùng trung bình sai số bình phương trên 7 logit so với one-hot, vì vậy thay đổi cả thang loss và gradient. Không so giá trị loss CE với MSE; lr của MSE chưa được chỉnh riêng là hạn chế.",
@@ -75,7 +75,7 @@ def write_report(out_dir, results, noise, selected, baseline_eval, final_eval, h
         if group=="optimizer":
             for opt in ("sgd","sgd_momentum","adam","adamw"):
                 candidates=[r for r in results if r["cfg"]["optimizer"]==opt and
-                            r["cfg"]["group"] in ("baseline","optimizer","hparam") and r["cfg"]["batch"]==512]
+                            r["cfg"]["group"] in ("baseline","optimizer","hparam") and r["cfg"]["batch"]==512 and r["cfg"]["seed"]==1]
                 best=max(candidates,key=lambda r:r["summary"]["val_macro_f1"])
                 lines.append(f"Trong lưới lr đã thử, {opt} tốt nhất: `{best['cfg']['exp_id']}`, "
                              f"lr={best['cfg']['lr']}, F1={best['summary']['val_macro_f1']:.5f}.")
@@ -105,9 +105,11 @@ def write_report(out_dir, results, noise, selected, baseline_eval, final_eval, h
                 lines.append(f"`{r['cfg']['exp_id']}`: loss bước 0={s['step0_loss']:.5f}, "
                              f"std sau Linear={[round(x,5) for x in s['activation_std']]}. "
                              "He đối chứng dùng base-s1.")
-        lines.extend(["",f"![So sánh {group}](figures/compare_{group}.png)",""])
+        lines.extend(["",f"Ảnh đối chiếu: [compare_{group}.png](figures/compare_{group}.png).",""])
     rid=selected["cfg"]["exp_id"]
     improvement=final_eval["macro_f1"]-baseline_eval["macro_f1"]
+    same_baseline = all(selected["cfg"][k] == base["cfg"][k] for k in
+                        ("loss","optimizer","lr","weight_decay","batch","epochs","hidden","dropout","clip_norm","precision","init"))
     lines += ["## 4. Đánh giá cuối trên eval", "",
               f"Chọn `{rid}` bằng val macro-F1 cao nhất trong các lần chạy hoàn tất; "
               "mỗi lần dùng epoch có val loss thấp nhất. Chốt lựa chọn trong results/selection.json trước khi dự đoán eval. "
@@ -120,6 +122,8 @@ def write_report(out_dir, results, noise, selected, baseline_eval, final_eval, h
     lines += ["",f"Δ eval F1={improvement:+.6f}. Chỉ đo eval một seed cho mỗi cấu hình, "
               "chưa có độ nhiễu eval nên chưa khẳng định chênh lệch này vượt nhiễu eval. "
               f"Val−eval F1 cấu hình cuối={selected['summary']['val_macro_f1']-final_eval['macro_f1']:+.6f}.","",
+              ("Cấu hình cuối có cùng thiết lập với baseline, chỉ khác seed. Không coi chênh lệch eval giữa seed 1 và seed được chọn là bằng chứng kỹ thuật mới cải thiện mô hình. Chọn seed tốt nhất theo val còn có thể gây thiên lệch lựa chọn."
+               if same_baseline else "Thiết lập cuối khác baseline; chỉ một seed nên chưa xác định độ ổn định của cải thiện."), "",
               "### 4.1 Phân tích lỗi", "", "| Lớp | Support | Precision | Recall | F1 |",
               "|---|---:|---:|---:|---:|"]
     for item in final_eval["per_class"]:

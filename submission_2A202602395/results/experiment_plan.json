@@ -1,0 +1,770 @@
+[
+  {
+    "cfg": {
+      "exp_id": "lr-sgdm-0.01",
+      "group": "hparam",
+      "description": "Chọn lr SGD momentum bằng validation",
+      "loss": "ce",
+      "optimizer": "sgd_momentum",
+      "lr": 0.01,
+      "weight_decay": 0.0,
+      "momentum": 0.9,
+      "betas": [
+        0.9,
+        0.999
+      ],
+      "eps": 1e-08,
+      "batch": 512,
+      "epochs": 20,
+      "hidden": [
+        256,
+        128
+      ],
+      "dropout": 0.0,
+      "init": "he",
+      "clip_norm": null,
+      "precision": "fp32",
+      "seed": 1,
+      "scheduler": null,
+      "notes": "So 3 lr; mọi lần dùng cùng seed 1, 20 epoch."
+    },
+    "prediction": "Tốc độ học quá thấp hội tụ chậm, quá cao có thể dao động. Batch lớn giảm số cập nhật mỗi epoch và có thể giảm chất lượng sau cùng 20 epoch.",
+    "reference": "base-s1"
+  },
+  {
+    "cfg": {
+      "exp_id": "lr-sgdm-0.03",
+      "group": "hparam",
+      "description": "Chọn lr SGD momentum bằng validation",
+      "loss": "ce",
+      "optimizer": "sgd_momentum",
+      "lr": 0.03,
+      "weight_decay": 0.0,
+      "momentum": 0.9,
+      "betas": [
+        0.9,
+        0.999
+      ],
+      "eps": 1e-08,
+      "batch": 512,
+      "epochs": 20,
+      "hidden": [
+        256,
+        128
+      ],
+      "dropout": 0.0,
+      "init": "he",
+      "clip_norm": null,
+      "precision": "fp32",
+      "seed": 1,
+      "scheduler": null,
+      "notes": "So 3 lr; mọi lần dùng cùng seed 1, 20 epoch."
+    },
+    "prediction": "Tốc độ học quá thấp hội tụ chậm, quá cao có thể dao động. Batch lớn giảm số cập nhật mỗi epoch và có thể giảm chất lượng sau cùng 20 epoch.",
+    "reference": "base-s1"
+  },
+  {
+    "cfg": {
+      "exp_id": "lr-sgdm-0.1",
+      "group": "hparam",
+      "description": "Chọn lr SGD momentum bằng validation",
+      "loss": "ce",
+      "optimizer": "sgd_momentum",
+      "lr": 0.1,
+      "weight_decay": 0.0,
+      "momentum": 0.9,
+      "betas": [
+        0.9,
+        0.999
+      ],
+      "eps": 1e-08,
+      "batch": 512,
+      "epochs": 20,
+      "hidden": [
+        256,
+        128
+      ],
+      "dropout": 0.0,
+      "init": "he",
+      "clip_norm": null,
+      "precision": "fp32",
+      "seed": 1,
+      "scheduler": null,
+      "notes": "So 3 lr; mọi lần dùng cùng seed 1, 20 epoch."
+    },
+    "prediction": "Tốc độ học quá thấp hội tụ chậm, quá cao có thể dao động. Batch lớn giảm số cập nhật mỗi epoch và có thể giảm chất lượng sau cùng 20 epoch.",
+    "reference": "base-s1"
+  },
+  {
+    "cfg": {
+      "exp_id": "base-s1",
+      "group": "baseline",
+      "description": "Baseline M-base",
+      "loss": "ce",
+      "optimizer": "sgd_momentum",
+      "lr": 0.1,
+      "weight_decay": 0.0,
+      "momentum": 0.9,
+      "betas": [
+        0.9,
+        0.999
+      ],
+      "eps": 1e-08,
+      "batch": 512,
+      "epochs": 20,
+      "hidden": [
+        256,
+        128
+      ],
+      "dropout": 0.0,
+      "init": "he",
+      "clip_norm": null,
+      "precision": "fp32",
+      "seed": 1,
+      "scheduler": null,
+      "notes": "Baseline: 20 epoch, SGD momentum 0.9, He, CE, FP32."
+    },
+    "prediction": "M-base với SGD momentum và đầu vào chuẩn hoá sẽ vượt mốc đoán đa số. Các seed khác nhau tạo độ nhiễu cần đo.",
+    "reference": "base-s1"
+  },
+  {
+    "cfg": {
+      "exp_id": "base-s2",
+      "group": "baseline",
+      "description": "Baseline M-base",
+      "loss": "ce",
+      "optimizer": "sgd_momentum",
+      "lr": 0.1,
+      "weight_decay": 0.0,
+      "momentum": 0.9,
+      "betas": [
+        0.9,
+        0.999
+      ],
+      "eps": 1e-08,
+      "batch": 512,
+      "epochs": 20,
+      "hidden": [
+        256,
+        128
+      ],
+      "dropout": 0.0,
+      "init": "he",
+      "clip_norm": null,
+      "precision": "fp32",
+      "seed": 2,
+      "scheduler": null,
+      "notes": "Baseline: 20 epoch, SGD momentum 0.9, He, CE, FP32."
+    },
+    "prediction": "M-base với SGD momentum và đầu vào chuẩn hoá sẽ vượt mốc đoán đa số. Các seed khác nhau tạo độ nhiễu cần đo.",
+    "reference": "base-s1"
+  },
+  {
+    "cfg": {
+      "exp_id": "base-s3",
+      "group": "baseline",
+      "description": "Baseline M-base",
+      "loss": "ce",
+      "optimizer": "sgd_momentum",
+      "lr": 0.1,
+      "weight_decay": 0.0,
+      "momentum": 0.9,
+      "betas": [
+        0.9,
+        0.999
+      ],
+      "eps": 1e-08,
+      "batch": 512,
+      "epochs": 20,
+      "hidden": [
+        256,
+        128
+      ],
+      "dropout": 0.0,
+      "init": "he",
+      "clip_norm": null,
+      "precision": "fp32",
+      "seed": 3,
+      "scheduler": null,
+      "notes": "Baseline: 20 epoch, SGD momentum 0.9, He, CE, FP32."
+    },
+    "prediction": "M-base với SGD momentum và đầu vào chuẩn hoá sẽ vượt mốc đoán đa số. Các seed khác nhau tạo độ nhiễu cần đo.",
+    "reference": "base-s1"
+  },
+  {
+    "cfg": {
+      "exp_id": "opt-sgd-0.03",
+      "group": "optimizer",
+      "description": "sgd, lr=0.03",
+      "loss": "ce",
+      "optimizer": "sgd",
+      "lr": 0.03,
+      "weight_decay": 0.0,
+      "momentum": 0.9,
+      "betas": [
+        0.9,
+        0.999
+      ],
+      "eps": 1e-08,
+      "batch": 512,
+      "epochs": 20,
+      "hidden": [
+        256,
+        128
+      ],
+      "dropout": 0.0,
+      "init": "he",
+      "clip_norm": null,
+      "precision": "fp32",
+      "seed": 1,
+      "scheduler": null,
+      "notes": "Đổi optimizer và lr; AdamW còn đổi weight_decay=0.01. Mỗi optimizer thử 2 lr."
+    },
+    "prediction": "Adam/AdamW có thể hội tụ nhanh hơn nhờ điều chỉnh bước theo từng tham số. Phải thử ít nhất hai lr mỗi bộ trước khi so sánh. AdamW có weight decay 0.01 nên có thêm yếu tố regularization.",
+    "reference": "base-s1"
+  },
+  {
+    "cfg": {
+      "exp_id": "opt-sgd-0.1",
+      "group": "optimizer",
+      "description": "sgd, lr=0.1",
+      "loss": "ce",
+      "optimizer": "sgd",
+      "lr": 0.1,
+      "weight_decay": 0.0,
+      "momentum": 0.9,
+      "betas": [
+        0.9,
+        0.999
+      ],
+      "eps": 1e-08,
+      "batch": 512,
+      "epochs": 20,
+      "hidden": [
+        256,
+        128
+      ],
+      "dropout": 0.0,
+      "init": "he",
+      "clip_norm": null,
+      "precision": "fp32",
+      "seed": 1,
+      "scheduler": null,
+      "notes": "Đổi optimizer và lr; AdamW còn đổi weight_decay=0.01. Mỗi optimizer thử 2 lr."
+    },
+    "prediction": "Adam/AdamW có thể hội tụ nhanh hơn nhờ điều chỉnh bước theo từng tham số. Phải thử ít nhất hai lr mỗi bộ trước khi so sánh. AdamW có weight decay 0.01 nên có thêm yếu tố regularization.",
+    "reference": "base-s1"
+  },
+  {
+    "cfg": {
+      "exp_id": "opt-adam-0.0003",
+      "group": "optimizer",
+      "description": "adam, lr=0.0003",
+      "loss": "ce",
+      "optimizer": "adam",
+      "lr": 0.0003,
+      "weight_decay": 0.0,
+      "momentum": 0.9,
+      "betas": [
+        0.9,
+        0.999
+      ],
+      "eps": 1e-08,
+      "batch": 512,
+      "epochs": 20,
+      "hidden": [
+        256,
+        128
+      ],
+      "dropout": 0.0,
+      "init": "he",
+      "clip_norm": null,
+      "precision": "fp32",
+      "seed": 1,
+      "scheduler": null,
+      "notes": "Đổi optimizer và lr; AdamW còn đổi weight_decay=0.01. Mỗi optimizer thử 2 lr."
+    },
+    "prediction": "Adam/AdamW có thể hội tụ nhanh hơn nhờ điều chỉnh bước theo từng tham số. Phải thử ít nhất hai lr mỗi bộ trước khi so sánh. AdamW có weight decay 0.01 nên có thêm yếu tố regularization.",
+    "reference": "base-s1"
+  },
+  {
+    "cfg": {
+      "exp_id": "opt-adam-0.001",
+      "group": "optimizer",
+      "description": "adam, lr=0.001",
+      "loss": "ce",
+      "optimizer": "adam",
+      "lr": 0.001,
+      "weight_decay": 0.0,
+      "momentum": 0.9,
+      "betas": [
+        0.9,
+        0.999
+      ],
+      "eps": 1e-08,
+      "batch": 512,
+      "epochs": 20,
+      "hidden": [
+        256,
+        128
+      ],
+      "dropout": 0.0,
+      "init": "he",
+      "clip_norm": null,
+      "precision": "fp32",
+      "seed": 1,
+      "scheduler": null,
+      "notes": "Đổi optimizer và lr; AdamW còn đổi weight_decay=0.01. Mỗi optimizer thử 2 lr."
+    },
+    "prediction": "Adam/AdamW có thể hội tụ nhanh hơn nhờ điều chỉnh bước theo từng tham số. Phải thử ít nhất hai lr mỗi bộ trước khi so sánh. AdamW có weight decay 0.01 nên có thêm yếu tố regularization.",
+    "reference": "base-s1"
+  },
+  {
+    "cfg": {
+      "exp_id": "opt-adamw-0.0003",
+      "group": "optimizer",
+      "description": "adamw, lr=0.0003",
+      "loss": "ce",
+      "optimizer": "adamw",
+      "lr": 0.0003,
+      "weight_decay": 0.01,
+      "momentum": 0.9,
+      "betas": [
+        0.9,
+        0.999
+      ],
+      "eps": 1e-08,
+      "batch": 512,
+      "epochs": 20,
+      "hidden": [
+        256,
+        128
+      ],
+      "dropout": 0.0,
+      "init": "he",
+      "clip_norm": null,
+      "precision": "fp32",
+      "seed": 1,
+      "scheduler": null,
+      "notes": "Đổi optimizer và lr; AdamW còn đổi weight_decay=0.01. Mỗi optimizer thử 2 lr."
+    },
+    "prediction": "Adam/AdamW có thể hội tụ nhanh hơn nhờ điều chỉnh bước theo từng tham số. Phải thử ít nhất hai lr mỗi bộ trước khi so sánh. AdamW có weight decay 0.01 nên có thêm yếu tố regularization.",
+    "reference": "base-s1"
+  },
+  {
+    "cfg": {
+      "exp_id": "opt-adamw-0.001",
+      "group": "optimizer",
+      "description": "adamw, lr=0.001",
+      "loss": "ce",
+      "optimizer": "adamw",
+      "lr": 0.001,
+      "weight_decay": 0.01,
+      "momentum": 0.9,
+      "betas": [
+        0.9,
+        0.999
+      ],
+      "eps": 1e-08,
+      "batch": 512,
+      "epochs": 20,
+      "hidden": [
+        256,
+        128
+      ],
+      "dropout": 0.0,
+      "init": "he",
+      "clip_norm": null,
+      "precision": "fp32",
+      "seed": 1,
+      "scheduler": null,
+      "notes": "Đổi optimizer và lr; AdamW còn đổi weight_decay=0.01. Mỗi optimizer thử 2 lr."
+    },
+    "prediction": "Adam/AdamW có thể hội tụ nhanh hơn nhờ điều chỉnh bước theo từng tham số. Phải thử ít nhất hai lr mỗi bộ trước khi so sánh. AdamW có weight decay 0.01 nên có thêm yếu tố regularization.",
+    "reference": "base-s1"
+  },
+  {
+    "cfg": {
+      "exp_id": "loss-mse",
+      "group": "loss",
+      "description": "MSE trên logits và one-hot",
+      "loss": "mse",
+      "optimizer": "sgd_momentum",
+      "lr": 0.1,
+      "weight_decay": 0.0,
+      "momentum": 0.9,
+      "betas": [
+        0.9,
+        0.999
+      ],
+      "eps": 1e-08,
+      "batch": 512,
+      "epochs": 20,
+      "hidden": [
+        256,
+        128
+      ],
+      "dropout": 0.0,
+      "init": "he",
+      "clip_norm": null,
+      "precision": "fp32",
+      "seed": 1,
+      "scheduler": null,
+      "notes": "MSE mean trên N*7 phần tử, không hệ số 1/2. Chỉ đổi loss; lr chưa chỉnh riêng cho MSE."
+    },
+    "prediction": "MSE trên logits và one-hot khác thang đo CE; cùng lr có thể chưa tối ưu cho MSE. So bằng macro-F1, không so giá trị loss trực tiếp.",
+    "reference": "base-s1"
+  },
+  {
+    "cfg": {
+      "exp_id": "batch-2048",
+      "group": "hparam",
+      "description": "Batch lớn, giữ lr",
+      "loss": "ce",
+      "optimizer": "sgd_momentum",
+      "lr": 0.1,
+      "weight_decay": 0.0,
+      "momentum": 0.9,
+      "betas": [
+        0.9,
+        0.999
+      ],
+      "eps": 1e-08,
+      "batch": 2048,
+      "epochs": 20,
+      "hidden": [
+        256,
+        128
+      ],
+      "dropout": 0.0,
+      "init": "he",
+      "clip_norm": null,
+      "precision": "fp32",
+      "seed": 1,
+      "scheduler": null,
+      "notes": "Chỉ đổi batch: 182 bước/epoch thay vì 727; cùng 20 epoch không cùng số cập nhật."
+    },
+    "prediction": "Tốc độ học quá thấp hội tụ chậm, quá cao có thể dao động. Batch lớn giảm số cập nhật mỗi epoch và có thể giảm chất lượng sau cùng 20 epoch.",
+    "reference": "base-s1"
+  },
+  {
+    "cfg": {
+      "exp_id": "drop-0.1",
+      "group": "dropout",
+      "description": "Dropout q=0.1",
+      "loss": "ce",
+      "optimizer": "sgd_momentum",
+      "lr": 0.1,
+      "weight_decay": 0.0,
+      "momentum": 0.9,
+      "betas": [
+        0.9,
+        0.999
+      ],
+      "eps": 1e-08,
+      "batch": 512,
+      "epochs": 20,
+      "hidden": [
+        256,
+        128
+      ],
+      "dropout": 0.1,
+      "init": "he",
+      "clip_norm": null,
+      "precision": "fp32",
+      "seed": 1,
+      "scheduler": null,
+      "notes": "Chỉ đổi dropout; train loss đo khi dropout tắt."
+    },
+    "prediction": "Dropout 0.1/0.3 có thể giảm quá khớp, nhưng cũng có thể làm chậm việc học nếu baseline còn thiếu khớp.",
+    "reference": "base-s1"
+  },
+  {
+    "cfg": {
+      "exp_id": "drop-0.3",
+      "group": "dropout",
+      "description": "Dropout q=0.3",
+      "loss": "ce",
+      "optimizer": "sgd_momentum",
+      "lr": 0.1,
+      "weight_decay": 0.0,
+      "momentum": 0.9,
+      "betas": [
+        0.9,
+        0.999
+      ],
+      "eps": 1e-08,
+      "batch": 512,
+      "epochs": 20,
+      "hidden": [
+        256,
+        128
+      ],
+      "dropout": 0.3,
+      "init": "he",
+      "clip_norm": null,
+      "precision": "fp32",
+      "seed": 1,
+      "scheduler": null,
+      "notes": "Chỉ đổi dropout; train loss đo khi dropout tắt."
+    },
+    "prediction": "Dropout 0.1/0.3 có thể giảm quá khớp, nhưng cũng có thể làm chậm việc học nếu baseline còn thiếu khớp.",
+    "reference": "base-s1"
+  },
+  {
+    "cfg": {
+      "exp_id": "clip-normal",
+      "group": "clipping",
+      "description": "Clip ở lr baseline",
+      "loss": "ce",
+      "optimizer": "sgd_momentum",
+      "lr": 0.1,
+      "weight_decay": 0.0,
+      "momentum": 0.9,
+      "betas": [
+        0.9,
+        0.999
+      ],
+      "eps": 1e-08,
+      "batch": 512,
+      "epochs": 20,
+      "hidden": [
+        256,
+        128
+      ],
+      "dropout": 0.0,
+      "init": "he",
+      "clip_norm": 0.6144502460956573,
+      "precision": "fp32",
+      "seed": 1,
+      "scheduler": null,
+      "notes": "Chỉ đổi clip_norm=0.61445, chọn bằng p75 gradient base-s1."
+    },
+    "prediction": "Ngưỡng từ p75 gradient baseline sẽ cắt một phần bước. Ở lr tăng 10 lần, clipping có thể giảm đột biến gradient nhưng không đảm bảo cứu được mọi trường hợp.",
+    "reference": "base-s1"
+  },
+  {
+    "cfg": {
+      "exp_id": "highlr-noclip",
+      "group": "clipping",
+      "description": "Phản chứng clipping ở lr x10",
+      "loss": "ce",
+      "optimizer": "sgd_momentum",
+      "lr": 1.0,
+      "weight_decay": 0.0,
+      "momentum": 0.9,
+      "betas": [
+        0.9,
+        0.999
+      ],
+      "eps": 1e-08,
+      "batch": 512,
+      "epochs": 20,
+      "hidden": [
+        256,
+        128
+      ],
+      "dropout": 0.0,
+      "init": "he",
+      "clip_norm": null,
+      "precision": "fp32",
+      "seed": 1,
+      "scheduler": null,
+      "notes": "So cặp cùng lr cao; chỉ khác clipping trong cặp. Không so trực tiếp với baseline như một thay đổi duy nhất."
+    },
+    "prediction": "Ngưỡng từ p75 gradient baseline sẽ cắt một phần bước. Ở lr tăng 10 lần, clipping có thể giảm đột biến gradient nhưng không đảm bảo cứu được mọi trường hợp.",
+    "reference": "base-s1"
+  },
+  {
+    "cfg": {
+      "exp_id": "highlr-clip",
+      "group": "clipping",
+      "description": "Phản chứng clipping ở lr x10",
+      "loss": "ce",
+      "optimizer": "sgd_momentum",
+      "lr": 1.0,
+      "weight_decay": 0.0,
+      "momentum": 0.9,
+      "betas": [
+        0.9,
+        0.999
+      ],
+      "eps": 1e-08,
+      "batch": 512,
+      "epochs": 20,
+      "hidden": [
+        256,
+        128
+      ],
+      "dropout": 0.0,
+      "init": "he",
+      "clip_norm": 0.6144502460956573,
+      "precision": "fp32",
+      "seed": 1,
+      "scheduler": null,
+      "notes": "So cặp cùng lr cao; chỉ khác clipping trong cặp. Không so trực tiếp với baseline như một thay đổi duy nhất."
+    },
+    "prediction": "Ngưỡng từ p75 gradient baseline sẽ cắt một phần bước. Ở lr tăng 10 lần, clipping có thể giảm đột biến gradient nhưng không đảm bảo cứu được mọi trường hợp.",
+    "reference": "highlr-noclip"
+  },
+  {
+    "cfg": {
+      "exp_id": "amp-fp16",
+      "group": "amp",
+      "description": "FP16 + GradScaler",
+      "loss": "ce",
+      "optimizer": "sgd_momentum",
+      "lr": 0.1,
+      "weight_decay": 0.0,
+      "momentum": 0.9,
+      "betas": [
+        0.9,
+        0.999
+      ],
+      "eps": 1e-08,
+      "batch": 512,
+      "epochs": 20,
+      "hidden": [
+        256,
+        128
+      ],
+      "dropout": 0.0,
+      "init": "he",
+      "clip_norm": null,
+      "precision": "fp16",
+      "seed": 1,
+      "scheduler": null,
+      "notes": "Chỉ đổi precision; unscale trước đo/cắt gradient. Tham số vẫn FP32."
+    },
+    "prediction": "FP16 có thể giảm bộ nhớ, chưa chắc nhanh hơn trên mạng nhỏ vì chi phí gọi phép toán/scaler. Chỉ kết luận từ thời gian và bộ nhớ đo được.",
+    "reference": "base-s1"
+  },
+  {
+    "cfg": {
+      "exp_id": "amp-bf16",
+      "group": "amp",
+      "description": "BF16",
+      "loss": "ce",
+      "optimizer": "sgd_momentum",
+      "lr": 0.1,
+      "weight_decay": 0.0,
+      "momentum": 0.9,
+      "betas": [
+        0.9,
+        0.999
+      ],
+      "eps": 1e-08,
+      "batch": 512,
+      "epochs": 20,
+      "hidden": [
+        256,
+        128
+      ],
+      "dropout": 0.0,
+      "init": "he",
+      "clip_norm": null,
+      "precision": "bf16",
+      "seed": 1,
+      "scheduler": null,
+      "notes": "Chỉ đổi precision, không dùng loss scaling cho BF16."
+    },
+    "prediction": "FP16 có thể giảm bộ nhớ, chưa chắc nhanh hơn trên mạng nhỏ vì chi phí gọi phép toán/scaler. Chỉ kết luận từ thời gian và bộ nhớ đo được.",
+    "reference": "base-s1"
+  },
+  {
+    "cfg": {
+      "exp_id": "init-zeros",
+      "group": "init",
+      "description": "Khởi tạo zeros",
+      "loss": "ce",
+      "optimizer": "sgd_momentum",
+      "lr": 0.1,
+      "weight_decay": 0.0,
+      "momentum": 0.9,
+      "betas": [
+        0.9,
+        0.999
+      ],
+      "eps": 1e-08,
+      "batch": 512,
+      "epochs": 20,
+      "hidden": [
+        256,
+        128
+      ],
+      "dropout": 0.0,
+      "init": "zeros",
+      "clip_norm": null,
+      "precision": "fp32",
+      "seed": 1,
+      "scheduler": null,
+      "notes": "Chỉ đổi init; bias=0. Std activation sau Linear được lưu trong JSON. Xavier Var=2/(fan_in+fan_out)."
+    },
+    "prediction": "Zeros giữ các lớp ẩn ở 0 với ReLU và không phá đối xứng, mạng chỉ học bias đầu ra. Normal std 0.01 làm tín hiệu nhỏ; Xavier và He khác phương sai khởi tạo.",
+    "reference": "base-s1"
+  },
+  {
+    "cfg": {
+      "exp_id": "init-normal",
+      "group": "init",
+      "description": "Khởi tạo normal",
+      "loss": "ce",
+      "optimizer": "sgd_momentum",
+      "lr": 0.1,
+      "weight_decay": 0.0,
+      "momentum": 0.9,
+      "betas": [
+        0.9,
+        0.999
+      ],
+      "eps": 1e-08,
+      "batch": 512,
+      "epochs": 20,
+      "hidden": [
+        256,
+        128
+      ],
+      "dropout": 0.0,
+      "init": "normal",
+      "clip_norm": null,
+      "precision": "fp32",
+      "seed": 1,
+      "scheduler": null,
+      "notes": "Chỉ đổi init; bias=0. Std activation sau Linear được lưu trong JSON. Xavier Var=2/(fan_in+fan_out)."
+    },
+    "prediction": "Zeros giữ các lớp ẩn ở 0 với ReLU và không phá đối xứng, mạng chỉ học bias đầu ra. Normal std 0.01 làm tín hiệu nhỏ; Xavier và He khác phương sai khởi tạo.",
+    "reference": "base-s1"
+  },
+  {
+    "cfg": {
+      "exp_id": "init-xavier",
+      "group": "init",
+      "description": "Khởi tạo xavier",
+      "loss": "ce",
+      "optimizer": "sgd_momentum",
+      "lr": 0.1,
+      "weight_decay": 0.0,
+      "momentum": 0.9,
+      "betas": [
+        0.9,
+        0.999
+      ],
+      "eps": 1e-08,
+      "batch": 512,
+      "epochs": 20,
+      "hidden": [
+        256,
+        128
+      ],
+      "dropout": 0.0,
+      "init": "xavier",
+      "clip_norm": null,
+      "precision": "fp32",
+      "seed": 1,
+      "scheduler": null,
+      "notes": "Chỉ đổi init; bias=0. Std activation sau Linear được lưu trong JSON. Xavier Var=2/(fan_in+fan_out)."
+    },
+    "prediction": "Zeros giữ các lớp ẩn ở 0 với ReLU và không phá đối xứng, mạng chỉ học bias đầu ra. Normal std 0.01 làm tín hiệu nhỏ; Xavier và He khác phương sai khởi tạo.",
+    "reference": "base-s1"
+  }
+]
