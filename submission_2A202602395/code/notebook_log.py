@@ -17,7 +17,11 @@ class Tee:
 
 
 def install_notebook_recording(path):
-    from IPython import get_ipython
+    try:
+        from IPython import get_ipython
+    except ImportError:
+        # CLI tạo lại sản phẩm không cần cài IPython.
+        return
     ip = get_ipython()
     if ip is None:
         return
