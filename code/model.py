@@ -1,4 +1,4 @@
-"""model.py — PSEUDO-CODE. Bạn phải tự hoàn thiện mọi hàm/class có `raise NotImplementedError`.
+"""model.py — MLP và các phép kiểm tra kiến trúc/khởi tạo (Part 1).
 
 Model: MLP cho bài toán 7 lớp, shape cố định (xem README mục 3 và GUIDE, "Quy định kiến trúc"):
 
@@ -36,20 +36,29 @@ class MLP(nn.Module):
     def __init__(self, hidden=(256, 128), dropout: float = 0.0, init: str = "he",
                  in_features: int = 54, num_classes: int = 7):
         super().__init__()
-        # TODO các bước:
-        #   1. dựng danh sách lớp: với mỗi h trong hidden: Linear(in, h), ReLU, Dropout(dropout)
-        #   2. thêm Linear(h_cuối, num_classes) làm lớp ra
-        #   3. gộp bằng nn.Sequential (hoặc tự viết forward), lưu vào self.net
-        #   4. gọi init_weights(self, init)
-        raise NotImplementedError
+        hidden = tuple(hidden)
+        if in_features != 54 or num_classes != 7 or hidden not in EXPECTED_PARAMS:
+            raise ValueError("Chỉ dùng M-base, M-wide hoặc M-deep với đầu vào 54, đầu ra 7")
+        if not 0 <= dropout < 1:
+            raise ValueError("dropout phải nằm trong [0, 1)")
+        layers = []
+        width = in_features
+        for next_width in hidden:
+            layers.extend([nn.Linear(width, next_width, bias=True), nn.ReLU()])
+            if dropout > 0:
+                layers.append(nn.Dropout(p=dropout))
+            width = next_width
+        layers.append(nn.Linear(width, num_classes, bias=True))
+        self.net = nn.Sequential(*layers)
+        init_weights(self, init)
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         """x: (B, 54) float32  ->  logits: (B, 7) float32."""
-        raise NotImplementedError  # TODO
+        return self.net(x)
 
 
 def init_weights(model: nn.Module, init: str) -> None:
-    """Khởi tạo tham số của MỌI nn.Linear (bias luôn = 0).
+    """Khởi tạo tham số của MỌI nn.Linear (bias = 0, trừ chế độ default).
 
     init:
         "zeros"   : W = 0
@@ -59,12 +68,27 @@ def init_weights(model: nn.Module, init: str) -> None:
         "default" : không làm gì (giữ khởi tạo mặc định của nn.Linear; KHÔNG phải He)
     Gợi ý: duyệt model.modules(), chọn isinstance(m, nn.Linear).
     """
-    raise NotImplementedError  # TODO
+    if init not in {"zeros", "normal", "xavier", "he", "default"}:
+        raise ValueError(f"Cách khởi tạo không hợp lệ: {init}")
+    if init == "default":
+        return  # Giữ nguyên cả trọng số và bias của nn.Linear.
+    for layer in model.modules():
+        if isinstance(layer, nn.Linear):
+            if init == "zeros":
+                nn.init.zeros_(layer.weight)
+            elif init == "normal":
+                nn.init.normal_(layer.weight, mean=0.0, std=0.01)
+            elif init == "xavier":
+                nn.init.xavier_normal_(layer.weight)
+            else:
+                nn.init.kaiming_normal_(layer.weight, nonlinearity="relu")
+            if layer.bias is not None:
+                nn.init.zeros_(layer.bias)
 
 
 def count_params(model: nn.Module) -> int:
     """Tổng số tham số huấn luyện được. Dùng để assert với EXPECTED_PARAMS ngay sau khi tạo model."""
-    raise NotImplementedError  # TODO
+    return sum(p.numel() for p in model.parameters() if p.requires_grad)
 
 
 @torch.no_grad()
@@ -76,4 +100,17 @@ def activation_stats(model: nn.Module, x: torch.Tensor) -> list[float]:
       2. duyệt từng lớp con theo thứ tự; sau mỗi nn.Linear (hoặc sau mỗi ReLU, bạn chọn và ghi rõ) lưu h.std().item()
       3. trả về danh sách std theo lớp
     """
-    raise NotImplementedError  # TODO
+    # Đo sau Linear; khôi phục chế độ của từng lớp sau khi kiểm tra.
+    modes = [(layer, layer.training) for layer in model.modules()]
+    stats = []
+    try:
+        model.eval()
+        h = x
+        for layer in model.net:
+            h = layer(h)
+            if isinstance(layer, nn.Linear):
+                stats.append(float(h.float().std(unbiased=False).item()))
+    finally:
+        for layer, training in modes:
+            layer.training = training
+    return stats
